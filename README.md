@@ -26,12 +26,16 @@ uv run push_test.py              # how hard can you push it?
 
 Out of GPU memory? Add `--robots 1024`. No screen? `uv run play.py --video walk.mp4`.
 
+The room in the viewer is decoration: the robot cannot touch it. `--plain` gives you the empty floor it trained on.
+Our YouTube video shows the same simulated motion, drawn in Blender to look nicer.
+
 ## What to read
 
 | File | What it is |
 |---|---|
 | [`walk/rewards.py`](walk/rewards.py) | **Start here.** The nine rewards, each a few lines |
 | [`walk/env.py`](walk/env.py) | the world the robot practises in, and the PPO settings |
+| [`walk/room.py`](walk/room.py) | the track, wall and crates you see in the viewer |
 | [`train.py`](train.py) | make 2,048 robots, make a learner, practise |
 | [`lessons/01_ppo.md`](lessons/01_ppo.md) | PPO, with one small worked example |
 | [`lessons/02_rewards.md`](lessons/02_rewards.md) | the rewards, and the tricks the robot found |
