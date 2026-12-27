@@ -33,6 +33,7 @@ Our YouTube video shows the same simulated motion, drawn in Blender to look nice
 
 | File | What it is |
 |---|---|
+| [`first_robot/`](first_robot) | new to MuJoCo? A box, an arm and a motor, each in one small file. No GPU needed |
 | [`walk/rewards.py`](walk/rewards.py) | **Start here.** The nine rewards, each a few lines |
 | [`walk/env.py`](walk/env.py) | the world the robot practises in, and the PPO settings |
 | [`walk/room.py`](walk/room.py) | the track, wall and crates you see in the viewer |
