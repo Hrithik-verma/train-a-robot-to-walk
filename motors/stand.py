@@ -30,20 +30,29 @@ POSE = {"hip_pitch": -0.312, "knee": 0.669, "ankle_pitch": -0.343, "shoulder_pit
 LEAN = 0.02
 
 
-def load_robot():
+def g1_spec():
+    """The robot file has no floor, so we add one."""
     mjlab = Path(importlib.util.find_spec("mjlab").origin).parent
     spec = mujoco.MjSpec.from_file(str(mjlab / "asset_zoo/robots/unitree_g1/xmls/g1.xml"))
     spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_PLANE, size=[20, 20, 0.1])
     spec.worldbody.add_light(pos=[0, 0, 5], dir=[0, 0, -1])
-    model = spec.compile()
-    names = [model.joint(i).name for i in range(1, model.njnt)]
-    motors = np.array([next(v for k, v in MOTORS.items() if re.search(k, n)) for n in names])
-    model.dof_armature[6:] = [INERTIA[kp] for kp in motors[:, 0]]
+    return spec
+
+
+def target_pose(names):
     target = np.array([next((v for k, v in POSE.items() if k in n), 0.0) for n in names])
     for i, n in enumerate(names):
         if "shoulder_roll" in n:
             target[i] = 0.2 if "left" in n else -0.2
-    return model, motors, target
+    return target
+
+
+def load_robot():
+    model = g1_spec().compile()
+    names = [model.joint(i).name for i in range(1, model.njnt)]
+    motors = np.array([next(v for k, v in MOTORS.items() if re.search(k, n)) for n in names])
+    model.dof_armature[6:] = [INERTIA[kp] for kp in motors[:, 0]]
+    return model, motors, target_pose(names)
 
 
 def simulate(stiff=1.0, push=0.0, seconds=8.0, push_at=2.0, watch=None):

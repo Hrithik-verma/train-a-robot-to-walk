@@ -42,6 +42,7 @@ Our YouTube video shows the same simulated motion, drawn in Blender to look nice
 | [`lessons/01_ppo.md`](lessons/01_ppo.md) | PPO, with one small worked example |
 | [`lessons/02_rewards.md`](lessons/02_rewards.md) | the rewards, and the tricks the robot found |
 | [`lessons/03_motors.md`](lessons/03_motors.md) | motors and PD control, with two small scripts in [`motors/`](motors) that need no GPU |
+| [`lessons/04_tuning.md`](lessons/04_tuning.md) | tuning motors in MuJoCo: Kp, the brake, the limit, and why stiff ankles alone are not enough |
 
 ## What we measured
 

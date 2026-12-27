@@ -44,7 +44,7 @@ uv run motors/stand.py --stiff 6             # 6x stiffer: stands
 uv run motors/stand.py --stiff 6 --push 0.6  # ... until a small push
 ```
 
-With normal motors most joints hold, but the robot **still falls**. The weak point is the ankles.
+With normal motors most joints hold, but the robot **still falls**. The first weak point is the ankles (the knees and the waist matter too, see [lesson 4](04_tuning.md)).
 Lean the robot by 1 degree: its weight pulls with about 3.5 Nm, and the two ankles together push back with only 1 Nm.
 So a small lean becomes a bigger lean, and down it goes.
 
