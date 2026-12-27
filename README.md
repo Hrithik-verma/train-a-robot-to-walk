@@ -1,0 +1,62 @@
+# Train a robot to walk
+
+Teach a humanoid robot (Unitree G1) to walk with reinforcement learning, **one reward at a time**.
+Nobody programs a step: 2,048 robots practise at once in simulation, and after about an hour they walk.
+
+![The trained robot walking](media/walk.gif)
+
+## Quick start
+
+You need Linux, an NVIDIA GPU, and [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/Hrithik-verma/train-a-robot-to-walk
+cd train-a-robot-to-walk
+uv sync                 # installs everything (about 8 GB)
+uv run play.py          # watch the trained robot that comes with the project
+```
+
+Then train your own:
+
+```bash
+uv run train.py                  # all rewards, about 1 hour on a low-end GPU
+uv run train.py --rewards goal   # only "go this fast". Watch what it does!
+uv run push_test.py              # how hard can you push it?
+```
+
+Out of GPU memory? Add `--robots 1024`. No screen? `uv run play.py --video walk.mp4`.
+
+## What to read
+
+| File | What it is |
+|---|---|
+| [`walk/rewards.py`](walk/rewards.py) | **Start here.** The nine rewards, each a few lines |
+| [`walk/env.py`](walk/env.py) | the world the robot practises in, and the PPO settings |
+| [`train.py`](train.py) | make 2,048 robots, make a learner, practise |
+| [`lessons/01_ppo.md`](lessons/01_ppo.md) | PPO, with one small worked example |
+| [`lessons/02_rewards.md`](lessons/02_rewards.md) | the rewards, and the tricks the robot found |
+| [`lessons/03_motors.md`](lessons/03_motors.md) | motors and PD control, with two small scripts in [`motors/`](motors) that need no GPU |
+
+## What we measured
+
+One training run, seed 1, 2,500 learning steps, 57 minutes.
+
+| Time | What the robot does |
+|---|---|
+| 2 min | falls as fast as it can, so it stops losing points |
+| 7 to 23 min | stands still and ignores us |
+| 27 min | first real steps |
+| 57 min | walks at about 0.7 m/s when asked for 0.8 m/s |
+
+Push test, 64 robots walking at 0.6 m/s, one sideways push each. We ran it four times: up to 2 m/s, almost nobody fell (0 or 1 of 32). Above 3 m/s, 7 to 13 of 16 fell. Your numbers will differ a little from run to run.
+
+This is simulation only. We have not run it on a real robot.
+
+## Thanks to
+
+- [mjlab](https://github.com/mujocolab/mjlab) (Apache-2.0): the training environment, the G1 model setup, and the reward ideas this project rewrites in a simpler form
+- [MuJoCo](https://github.com/google-deepmind/mujoco) and [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp): physics
+- [RSL-RL](https://github.com/leggedrobotics/rsl_rl): PPO
+- [Unitree](https://github.com/unitreerobotics): the G1 robot
+
+Code in this repository: [MIT](LICENSE).

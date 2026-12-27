@@ -1,0 +1,18 @@
+[project]
+name = "train-a-robot-to-walk"
+version = "0.1.0"
+description = "Teach a humanoid robot to walk with reinforcement learning, one reward at a time."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "mjlab==1.3.0",
+  "mujoco==3.10.0",
+  "mujoco-warp==3.8.1",
+  "warp-lang==1.12.0",
+  "torch==2.9.1",
+  "scipy",  # mjlab needs it but does not install it
+]
+
+[tool.uv]
+package = false
