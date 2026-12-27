@@ -18,10 +18,12 @@ args = parser.parse_args()
 
 model = mujoco.MjModel.from_xml_path(args.file)  # what never changes: shapes, masses, joints
 data = mujoco.MjData(model)  # what changes: positions, speeds, forces
+if model.nu:  # nu = number of motors
+    data.qpos[0] = -1.57  # start with the arm hanging down (radians)
 
 with mujoco.viewer.launch_passive(model, data) as viewer:
     while viewer.is_running():
-        if model.nu:  # nu = number of motors
+        if model.nu:
             data.ctrl[0] = args.torque
         mujoco.mj_step(model, data)  # move time forward by 2 milliseconds
         viewer.sync()
