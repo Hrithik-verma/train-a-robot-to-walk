@@ -2,6 +2,7 @@
 
   uv run train.py                       # all rewards
   uv run train.py --rewards goal        # only the goal: watch it cheat
+  uv run train.py --without jerky_moves # remove one reward and see what happens
   uv run train.py --robots 1024         # less GPU memory
 """
 
@@ -18,6 +19,7 @@ from walk.env import make_env_cfg, make_ppo_cfg
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--rewards", default="full", choices=["goal", "full"])
+parser.add_argument("--without", nargs="+", default=[], help="rewards to leave out")
 parser.add_argument("--robots", type=int, default=2048, help="robots practising at the same time")
 parser.add_argument("--steps", type=int, default=2500, help="learning steps")
 parser.add_argument("--seed", type=int, default=1)
@@ -26,6 +28,8 @@ args = parser.parse_args()
 
 configure_torch_backends()
 env_cfg = make_env_cfg(args.rewards, args.robots)
+for name in args.without:
+    del env_cfg.rewards[name]
 ppo_cfg = make_ppo_cfg(args.steps)
 env_cfg.seed = ppo_cfg.seed = args.seed
 

@@ -21,7 +21,7 @@ Every reward follows one of two patterns:
 
 ## Two tricks our robot found
 
-**Trick 1: fall fast (first ~5 minutes).** An untrained robot is jerky, so its score is negative. Falling ends the try, and the losses stop. Tries got *shorter*: from 0.25 s to 0.13 s.
+**Trick 1: fall fast (first ~5 minutes).** An untrained robot is jerky, so its score is negative. Falling ends the try, and the losses stop. In one minute, tries got *shorter*, from about 1.1 s to 0.13 s, and the score got *better*, from about −5.5 to −0.5.
 
 **Trick 2: stand still (until about minute 23).** Standing earns about 4.0 of 6 points with no risk:
 
@@ -35,8 +35,27 @@ Every reward follows one of two patterns:
 In our run it got out of both by itself. If yours does not, ask: **how many points does doing nothing earn?**
 Then give the goal more weight, or the "looks nice" rewards less.
 
+## Remove a reward and see what breaks
+
+```bash
+uv run train.py --without jerky_moves
+uv run train.py --without drag_feet slip
+```
+
+One training run each, about an hour. Tested at 0.8 m/s:
+
+| | All rewards | Without `jerky_moves` | Without `drag_feet` and `slip` |
+|---|---:|---:|---:|
+| Falls after, at 1 minute of training | 0.13 s | 1.5 s | 0.13 s |
+| Speed at the end | 0.69 m/s | 0.52 m/s | 0.68 m/s |
+| How often a joint changes direction | 8 per second | 32 per second | 9 per second |
+| Feet lift | 7 cm | 3 cm | 5 cm |
+
+- `jerky_moves` causes trick 1. Without it, the robot never learns to fall fast. But at the end it shakes everywhere.
+- The feet rewards matter less than we thought on this flat floor. The robot lifts its feet a bit lower and slides about twice as much.
+
 ## Try it
 
 1. Train with only the goal: `uv run train.py --rewards goal`. Watch how it moves.
-2. Set the `jerky_moves` weight to 0. What happens to the arms?
-3. Change `height` in `drag_feet` from 0.10 to 0.20.
+2. Change `height` in `drag_feet` from 0.10 to 0.20.
+3. Remove another reward with `--without`. Guess first, then look.
