@@ -50,6 +50,32 @@ Then the floor pushes back with 9.81 N, the same as the weight, and the box stay
 Holding the arm straight out needs mass × gravity × length = 1 × 9.81 × 0.4 = **3.9 Nm** (plus a little for the arm itself).
 And a motor only twists. It does not know where to stop. That is the job of [PD control](03_motors.md).
 
+## Two robots in one file
+
+The G1 file has the robot you **see** and the robot that **touches**:
+
+| | Made of | Contact |
+|---|---|---|
+| what you see | 35 meshes, 393,270 triangles | off: `contype="0" conaffinity="0"` |
+| what touches | 33 simple shapes (31 capsules, 2 spheres) | on: `contype="1" conaffinity="1"` |
+
+Each foot is 7 thin capsules.
+
+**Why simple shapes?** The check is easy. For two side-by-side capsules: distance between the center lines, minus both radiuses.
+20 − 6 − 5 = 9 cm of gap. 10 − 6 − 5 = −1 cm, so they touch.
+
+**Can't we use the mesh?** We can, but MuJoCo does not use its real shape. It uses the **convex hull**: the mesh wrapped in plastic, so every hole is closed.
+
+```bash
+uv run first_robot/cup.py           # the cup is one mesh: the ball stops on top, in the air
+uv run first_robot/cup.py --boxes   # the cup is 16 boxes and a bottom: the ball falls inside
+```
+
+If we wrap every part of the G1 like this, the shin and the foot already overlap by 2 cm before it moves,
+and finding the contacts took about 9 times longer (measured on one CPU core, same poses).
+
+**The rule:** first try a simple shape. A strange shape without holes, like a rock or a tool: convex hull. A shape with a hole: build it from many small pieces.
+
 ## Try it
 
 1. Delete `<freejoint/>` from `1_box.xml`. What happens?
