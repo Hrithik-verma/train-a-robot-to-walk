@@ -24,14 +24,29 @@ uv run brain/run_brain.py --hide last     # hide one input and see what happens
 
 There is no camera. The robot walks blind.
 
+- **Body speed** (m/s): x = forward, y = left, z = up. While walking: 0.71, 0.01, 0.03.
+- **Turning** (rad/s): roll = to the side, pitch = forward or back, yaw = left or right. These are speeds, not angles.
+- **Which way is down**: like a weight on a string inside the robot. Standing straight: (0, 0, −1). Leaning 10° forward: (0.17, 0, −0.98). A real robot measures it with an IMU.
+- **Its last answer**: a leg needs time to move. The brain asks the knee for 66°, and 20 ms later the knee is only at 55°. Without its last answer, the brain cannot know that the leg is still on the way.
+
 ## One neuron, with small numbers
 
 Two inputs: tilt = 0.2, speed = 1. Weights: 3 and 0.5. Bias: −0.1.
 
 0.2 × 3 + 1 × 0.5 − 0.1 = 0.6 + 0.5 − 0.1 = **1.0**
 
-Then the **bend** (its name is ELU): a plus number stays, a minus number is squashed so it never goes below −1.
-Without the bend, many layers can do no more than one layer.
+The **bias** is always added, even when all inputs are zero. It decides how early the neuron wakes up.
+
+Then the **activation function** (here ELU): a plus number stays, a minus number is squashed so it never goes below −1.
+Without this bend, many layers can do no more than one layer: line + line = one more line.
+
+| Function | Output | |
+|---|---|---|
+| sigmoid | 0 … 1 | flat at both ends, so it learns slowly there |
+| tanh | −1 … 1 | flat at both ends |
+| **ELU** | −1 … ∞ | keeps going up on the plus side |
+
+How the weights and biases are found (loss and optimizer) is in [lesson 1](01_ppo.md).
 
 ## The whole brain
 
@@ -55,7 +70,8 @@ The target goes to the `<position>` motor from [lesson 4](04_tuning.md).
 
 ## Hide one input
 
-The robot walks, then one input is replaced by its average. 20 tries each:
+The robot walks, then one input is replaced by its average from the training. So if we hide the tilt, the brain always hears "you are standing straight".
+We start a clock at that moment and stop it when the robot falls. A short time means: this input is important. Average of 20 tries each:
 
 | Hidden | What happens |
 |---|---|

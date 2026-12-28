@@ -68,6 +68,30 @@ uv run motors/tune.py --kp 200 --kv 200 --limit 1e9   # explodes
 | legs and waist, 4x | falls after 2.7 s |
 | legs and waist, 5x | **stands** |
 
+### Why 5x? The same recipe, joint by joint
+
+**Knee: load ÷ error.** In this pose each knee holds about 9 Nm. We accept 1° = 0.0175 rad.
+Kp = 9 ÷ 0.0175 ≈ **500**. The normal knee has 99, so about 5x.
+
+**Ankle: it must be stronger than the falling body.** The robot is like a broom standing on your hand: when it leans, its own weight pulls it further.
+33.3 kg × 9.81 × 0.63 m = 206 Nm per radian, so **103 for each ankle**. With a smaller Kp the weight wins. The normal ankle has 28.5, and 5x is 142.
+
+**Hip and waist** hold only 1 or 2 Nm, but they are in the same chain: when they bend, the body moves and the ankle has to save it.
+
+**Brake:** Kp × 5 means Kv × √5 (about 2.2), so the joint stops in the same calm way as before.
+
+**Limit:** it comes from the real motor, so don't change it. Here the knee needs at most 16 of 139 Nm, the ankle 16 of 50.
+
+**Then check every joint** (asked angle − real angle, legs and waist 5x):
+
+| hip | waist | knee | ankle |
+|---:|---:|---:|---:|
+| 0.3° | 0.9° | 1.1° | 3.4° |
+
+For walking we go back to the soft, normal numbers: the brain moves the targets 50 times a second and corrects the errors.
+
+### A chain
+
 Ankle, knee, hip and waist carry the body one after the other. If only the ankles are stiff, the knees and the waist still bend, the body leans back, and the ankles cannot save it.
 The arms do not carry the robot, so they can stay soft.
 

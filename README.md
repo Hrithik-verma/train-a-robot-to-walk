@@ -38,12 +38,14 @@ Our YouTube video shows the same simulated motion, drawn in Blender to look nice
 | [`walk/env.py`](walk/env.py) | the world the robot practises in, and the PPO settings |
 | [`walk/room.py`](walk/room.py) | the track, wall and crates you see in the viewer |
 | [`train.py`](train.py) | make 2,048 robots, make a learner, practise |
+| [`ppo/`](ppo) | PPO written from scratch in one short file, and a training script that uses it |
 | [`lessons/00_first_robot.md`](lessons/00_first_robot.md) | your first MuJoCo robot, from an empty file |
 | [`lessons/01_ppo.md`](lessons/01_ppo.md) | PPO, with one small worked example |
 | [`lessons/02_rewards.md`](lessons/02_rewards.md) | the rewards, and the tricks the robot found |
 | [`lessons/03_motors.md`](lessons/03_motors.md) | motors and PD control, with two small scripts in [`motors/`](motors) that need no GPU |
 | [`lessons/04_tuning.md`](lessons/04_tuning.md) | tuning motors in MuJoCo: Kp, the brake, the limit, and why stiff ankles alone are not enough |
 | [`lessons/05_brain.md`](lessons/05_brain.md) | the robot's brain in plain NumPy: 99 numbers in, 29 out. Hide an input and see what happens. No GPU needed |
+| [`lessons/06_train_and_fix.md`](lessons/06_train_and_fix.md) | read the training graphs, and fix the falling trick with one small change |
 
 ## What we measured
 

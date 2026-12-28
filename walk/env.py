@@ -1,5 +1,7 @@
 """The world the robot practises in, and the settings of the learning algorithm."""
 
+import torch
+from mjlab.managers.curriculum_manager import CurriculumTermCfg
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.tasks.velocity.config.g1.env_cfgs import unitree_g1_flat_env_cfg
@@ -18,6 +20,19 @@ def make_env_cfg(rewards="full", num_robots=2048, play=False):
     cfg.rewards = REWARDS[rewards]()
     cfg.scene.num_envs = num_robots
     return cfg
+
+
+def ease_in(cfg, name, steps):
+    """Start one reward at 0 and raise it to its full weight during the first learning steps."""
+    full_weight = cfg.rewards[name].weight
+
+    def raise_weight(env, env_ids):
+        progress = min(1.0, env.common_step_counter / (24 * steps))  # 24 ticks per learning step
+        weight = env.reward_manager.get_term_cfg(name).weight = full_weight * progress
+        return torch.tensor(weight)
+
+    cfg.curriculum[f"ease_in_{name}"] = CurriculumTermCfg(func=raise_weight)
+    cfg.rewards[name].weight = full_weight * 1e-6  # almost 0 at the start
 
 
 def make_ppo_cfg(steps=2500):
