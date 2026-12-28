@@ -58,11 +58,13 @@ One training run each. With another `--seed`, your numbers will be a bit differe
 # Problem 2: it only stands
 
 ```bash
-uv run train.py --weight follow_speed=0.1 follow_turn=0.1 --steps 1001 --name weak_goal
+uv run train.py --weight follow_speed=0.1 follow_turn=0.1 --name weak_goal
 ```
 
-We ask for 0.8 m/s and this robot does not take a single step. **The graph:** `follow_speed` stops at 26% of its points, while `stay_upright` is at 97%.
+We ask for 0.8 m/s and this robot does not take a single step. **The graph:** `follow_speed` stops at about 29% of its points and stays there for the rest of the hour, while `stay_upright` is at 99%.
 The easy rewards are almost full and the goal is flat: walking is not worth it.
+
+Don't judge too early: after 20 minutes, the healthy robot is also at only about 27%. The difference is what comes next. Its line keeps climbing, and this one stays flat.
 
 **The fix**, in [`walk/rewards.py`](../walk/rewards.py): `follow_speed` weight 0.1 → **2.0**. Then the same line goes up to 76%.
 
